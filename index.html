@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Monastery360</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Marcellus&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://unpkg.com/photo-sphere-viewer@4.0.5/dist/photo-sphere-viewer.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <div class="brand">
+          <div class="logo-glyph" aria-hidden="true">⚵</div>
+          <div class="brand-text">
+            <span class="brand-title">Monastery360</span>
+            <span class="brand-sub">Sikkim Heritage</span>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn-ghost" id="unsplashConnect">Connect Unsplash</button>
+          <button class="btn-ghost" id="desktopToggle">Desktop Preview</button>
+        </div>
+      </header>
+
+      <main class="viewport">
+        <!-- Tabs / Screens -->
+        <section id="screen-home" class="screen active">
+          <div class="hero">
+            <div class="hero-media glass">
+              <div class="hero-overlay">
+                <h1 class="display">Immerse in Living Monasteries</h1>
+                <p class="subtext">360° tours, archives, festivals, maps — all in one journey.</p>
+                <div class="hero-cta">
+                  <button class="btn-primary" data-nav="virtual">Start 360° Tour</button>
+                  <button class="btn-secondary" data-nav="map">Explore Map</button>
+                </div>
+              </div>
+              <div class="hero-360" id="heroImage" aria-label="Hero 360 preview">
+                <div class="fake-360" id="heroFallback">
+                  <div class="orb"></div>
+                  <div class="hint">Drag to look around</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="nav-grid">
+            <button class="card glass nav-card" data-nav="virtual">
+              <span class="icon">🧭</span>
+              <span class="title">Virtual Tour</span>
+              <span class="desc">Walk through in 360° with hotspots</span>
+            </button>
+            <button class="card glass nav-card" data-nav="archives">
+              <span class="icon">📜</span>
+              <span class="title">Digital Archives</span>
+              <span class="desc">Manuscripts, murals, thangkas</span>
+            </button>
+            <button class="card glass nav-card" data-nav="calendar">
+              <span class="icon">📅</span>
+              <span class="title">Cultural Calendar</span>
+              <span class="desc">Festivals, events, ceremonies</span>
+            </button>
+            <button class="card glass nav-card" data-nav="audio">
+              <span class="icon">🎧</span>
+              <span class="title">Smart Audio Guide</span>
+              <span class="desc">Auto narration on-site</span>
+            </button>
+          </div>
+        </section>
+
+        <section id="screen-virtual" class="screen">
+          <div class="toolbar glass">
+            <button class="btn-ghost back" data-nav="home">← Home</button>
+            <div class="toolbar-center">Virtual Tour</div>
+            <div class="lang-switch">
+              <button class="chip active" data-lang="en">EN</button>
+              <button class="chip" data-lang="hi">HI</button>
+              <button class="chip" data-lang="ne">NE</button>
+              <button class="chip" data-lang="bo">BO</button>
+            </div>
+          </div>
+          <div class="viewer-360">
+            <div class="viewer-surface glass">
+              <div id="psv" style="position:absolute; inset:0"></div>
+              <div class="hotspot" style="left: 28%; top: 42%"></div>
+              <div class="hotspot" style="left: 64%; top: 55%"></div>
+              <div class="hotspot" style="left: 76%; top: 28%"></div>
+              <div class="narration">
+                <button class="btn-primary" id="btnPlay">Play Narration</button>
+                <button class="btn-secondary" id="btnPause">Pause</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="screen-map" class="screen">
+          <div class="toolbar glass">
+            <button class="btn-ghost back" data-nav="home">← Home</button>
+            <div class="toolbar-center">Interactive Map</div>
+          </div>
+          <div class="map-layout">
+            <div class="map-surface glass"><div id="leafletMap" style="position:absolute; inset:0; border-radius: inherit; overflow:hidden"></div></div>
+            <div class="map-panel glass">
+              <div class="search">
+                <input type="text" placeholder="Search monasteries or attractions" />
+              </div>
+              <div class="route">
+                <label>Route Planner</label>
+                <div class="route-row"><input placeholder="From" /><input placeholder="To" /></div>
+                <button class="btn-primary">Plan Route</button>
+              </div>
+              <div class="nearby">
+                <h4>Nearby Attractions</h4>
+                <ul>
+                  <li>Tea Garden Viewpoint</li>
+                  <li>Local Crafts Market</li>
+                  <li>Himalayan Museum</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="screen-archives" class="screen">
+          <div class="toolbar glass">
+            <button class="btn-ghost back" data-nav="home">← Home</button>
+            <div class="toolbar-center">Digital Archives</div>
+          </div>
+          <div class="archives-controls">
+            <div class="search glass"><input placeholder="Search manuscripts, murals, thangkas" /></div>
+            <div class="filters">
+              <button class="chip">Century</button>
+              <button class="chip">Theme</button>
+              <button class="chip">Language</button>
+              <button class="chip">AI Filters</button>
+            </div>
+          </div>
+          <div class="archives-grid" id="archivesGrid">
+            <div class="archive-card glass"></div>
+            <div class="archive-card glass"></div>
+            <div class="archive-card glass"></div>
+            <div class="archive-card glass"></div>
+            <div class="archive-card glass"></div>
+            <div class="archive-card glass"></div>
+          </div>
+          <div class="attribution" id="unsplashAttribution" aria-live="polite"></div>
+        </section>
+
+        <section id="screen-audio" class="screen">
+          <div class="toolbar glass">
+            <button class="btn-ghost back" data-nav="home">← Home</button>
+            <div class="toolbar-center">Smart Audio Guide</div>
+          </div>
+          <div class="audio-card glass">
+            <div class="audio-header">
+              <h3>On-site Visit Mode</h3>
+              <div class="status" id="autoStatus">Auto Narration OFF</div>
+            </div>
+            <div class="audio-body">
+              <button class="toggle" id="autoToggle"><span class="glow"></span>Auto Narration ON</button>
+              <p class="hint">When activated, narration follows your movement and triggers at points of interest.</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="screen-calendar" class="screen">
+          <div class="toolbar glass">
+            <button class="btn-ghost back" data-nav="home">← Home</button>
+            <div class="toolbar-center">Cultural Calendar</div>
+          </div>
+          <div class="calendar-layout">
+            <div class="event-list glass">
+              <div class="event-item">
+                <div>
+                  <div class="event-title">Losar – Tibetan New Year</div>
+                  <div class="event-meta">Feb 10 • Rumtek</div>
+                </div>
+                <button class="btn-primary">Book Participation</button>
+              </div>
+              <div class="event-item">
+                <div>
+                  <div class="event-title">Mask Dance (Cham)</div>
+                  <div class="event-meta">Mar 03 • Pemayangtse</div>
+                </div>
+                <button class="btn-primary">Book Participation</button>
+              </div>
+              <div class="event-item">
+                <div>
+                  <div class="event-title">Saga Dawa</div>
+                  <div class="event-meta">Jun 05 • Tashiding</div>
+                </div>
+                <button class="btn-primary">Book Participation</button>
+              </div>
+            </div>
+            <div class="poster-carousel" id="posterCarousel">
+              <div class="poster glass"></div>
+              <div class="poster glass"></div>
+              <div class="poster glass"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <nav class="tabbar glass">
+        <button class="tab active" data-nav="home">🏠<span>Home</span></button>
+        <button class="tab" data-nav="virtual">🧭<span>Tour</span></button>
+        <button class="tab" data-nav="map">🗺️<span>Map</span></button>
+        <button class="tab" data-nav="archives">📜<span>Archives</span></button>
+        <button class="tab" data-nav="calendar">📅<span>Calendar</span></button>
+        <button class="tab" data-nav="audio">🎧<span>Audio</span></button>
+      </nav>
+    </div>
+
+    <script src="https://unpkg.com/three@0.150.1/build/three.min.js"></script>
+    <script src="https://unpkg.com/photo-sphere-viewer@4.0.5/dist/photo-sphere-viewer.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
+
+
